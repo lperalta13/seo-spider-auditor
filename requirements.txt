@@ -1,0 +1,12 @@
+typer[all]
+rich
+aiohttp
+beautifulsoup4
+lxml
+sqlalchemy
+alembic
+openpyxl
+jinja2
+pydantic-settings
+structlog
+python-dotenv

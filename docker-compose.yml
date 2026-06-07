@@ -1,0 +1,13 @@
+services:
+  seo-spider:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: seo-spider-pro:local
+    working_dir: /app
+    environment:
+      PYTHONPATH: /app
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - .:/app
+    command: ["python", "main.py", "--help"]

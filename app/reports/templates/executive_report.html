@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatorio Executivo SEO - Crawl {{ crawl.id }}</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #20303a;
+      --muted: #60727d;
+      --border: #d7e0e6;
+      --critical: #c23b3b;
+      --warning: #d8a227;
+      --info: #2c78b7;
+      --good: #2f8f5b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(44, 120, 183, 0.08), transparent 25%),
+        linear-gradient(180deg, #f9fbfc 0%, var(--bg) 100%);
+    }
+    .page { max-width: 1180px; margin: 0 auto; padding: 24px; }
+    .hero, .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(32, 48, 58, 0.07);
+    }
+    .hero { padding: 28px; margin-bottom: 20px; }
+    .eyebrow { color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+    h1, h2, h3 { margin: 0 0 12px; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 24px; }
+    p, li { line-height: 1.6; }
+    .meta, .score-grid, .grid { display: grid; gap: 16px; }
+    .meta { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 20px; }
+    .score-grid { grid-template-columns: 2fr 1fr; align-items: start; margin-top: 20px; }
+    .grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .stat {
+      padding: 16px;
+      border-radius: 14px;
+      background: #f8fafb;
+      border: 1px solid var(--border);
+    }
+    .stat strong { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .score-box {
+      padding: 20px;
+      border-radius: 16px;
+      color: white;
+      background: linear-gradient(135deg,
+        {% if overall_tone == "good" %}#2f8f5b, #46a86e
+        {% elif overall_tone == "info" %}#2c78b7, #4a9ddd
+        {% elif overall_tone == "warning" %}#d8a227, #e2b94d
+        {% else %}#b73a3a, #d26464{% endif %});
+    }
+    .score-value { font-size: 52px; font-weight: 700; line-height: 1; margin: 12px 0 8px; }
+    .progress {
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.24);
+      margin-top: 14px;
+    }
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: {{ overall_score }}%;
+      background: rgba(255, 255, 255, 0.92);
+    }
+    .card { padding: 24px; margin-bottom: 20px; }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: white;
+    }
+    .critical { background: var(--critical); }
+    .warning { background: var(--warning); }
+    .info { background: var(--info); }
+    .good { background: var(--good); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .table-wrap { overflow-x: auto; }
+    .issue-list { margin: 0; padding-left: 18px; }
+    .critical-card {
+      border-left: 5px solid var(--critical);
+      padding-left: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 860px) {
+      .score-grid { grid-template-columns: 1fr; }
+      .page { padding: 16px; }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow">Relatorio Executivo SEO</div>
+      <h1>{{ crawl.url_base }}</h1>
+      <div class="score-grid">
+        <div class="meta">
+          <div class="stat"><strong>Data do crawl</strong>{{ crawl.created_at.isoformat(sep=' ', timespec='seconds') }}</div>
+          <div class="stat"><strong>Duracao</strong>{{ duration }}</div>
+          <div class="stat"><strong>Total de paginas</strong>{{ total_pages }}</div>
+          <div class="stat"><strong>Observacoes</strong>{{ issues|length }} issues registradas</div>
+        </div>
+        <div class="score-box">
+          <div>Score SEO Geral</div>
+          <div class="score-value">{{ overall_score }}</div>
+          <div>{{ overall_label }}</div>
+          <div class="progress"><span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Score por Categoria</h2>
+      <div class="grid">
+        {% for item in category_scores %}
+        <div class="stat">
+          <strong>{{ item.label }}</strong>
+          <div style="font-size: 28px; font-weight: 700;">{{ item.score }}</div>
+          <span class="pill {% if item.score >= 90 %}good{% elif item.score >= 70 %}info{% elif item.score >= 50 %}warning{% else %}critical{% endif %}">{{ item.classification }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Resumo Executivo</h2>
+      <ol>
+        {% for sentence in summary_sentences %}
+        <li>{{ sentence }}</li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Google News</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>URL</th>
+              <th>Schema</th>
+              <th>Campos ausentes</th>
+              <th>Data publicacao</th>
+              <th>Autor</th>
+              <th>Publisher</th>
+              <th>Score News</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in google_news_rows %}
+            <tr>
+              <td>{{ item.url }}</td>
+              <td>{{ item.schema }}</td>
+              <td>{{ item.missing_fields }}</td>
+              <td>{{ item.date_published }}</td>
+              <td>{{ item.author }}</td>
+              <td>{{ item.publisher }}</td>
+              <td>{{ item.score }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Top 10 Problemas Criticos</h2>
+      {% if top_critical_issues %}
+        {% for item in top_critical_issues %}
+        <article class="critical-card">
+          <h3>{{ item.type }} ({{ item.count }} ocorrencias)</h3>
+          <p><strong>Descricao:</strong> {{ item.description }}</p>
+          <p><strong>URLs afetadas:</strong> {{ item.urls|join(', ') if item.urls else 'N/A' }}</p>
+          <p><strong>Impacto esperado:</strong> {{ item.impact }}</p>
+        </article>
+        {% endfor %}
+      {% else %}
+        <p>Nenhum problema critico encontrado.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Problemas por Categoria</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Issues</th>
+              <th>Paginas afetadas</th>
+              <th>% de paginas afetadas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in category_issue_rows %}
+            <tr>
+              <td>{{ item.category }}</td>
+              <td>{{ item.issue_count }}</td>
+              <td>{{ item.affected_pages }}</td>
+              <td>{{ item.affected_percent }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recomendacoes Priorizadas</h2>
+      <ul class="issue-list">
+        {% for item in recommendations %}
+        <li>
+          <span class="pill {{ item.severity }}">{{ item.severity|upper }}</span>
+          {{ item.recommendation }} ({{ item.issue_type }}, {{ item.count }} ocorrencias)
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Comparacao com Crawl Anterior</h2>
+      {% if delta %}
+      <div class="grid">
+        <div class="stat"><strong>Crawl anterior</strong>{{ delta.previous_crawl_id }}</div>
+        <div class="stat"><strong>Score anterior vs atual</strong>{{ delta.previous_score }} -> {{ overall_score }}</div>
+        <div class="stat"><strong>Issues resolvidos</strong>{{ delta.resolved_issues }}</div>
+        <div class="stat"><strong>Issues novos</strong>{{ delta.new_issues }}</div>
+      </div>
+      {% else %}
+      <p>Nenhum crawl anterior encontrado para comparacao.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
